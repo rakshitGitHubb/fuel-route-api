@@ -1,0 +1,68 @@
+{% extends "routing/base.html" %}
+{% block title %}{% if result %}{{ result.start.label }} to {{ result.finish.label }}{% else %}Route error{% endif %}{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  .layout { display:grid; grid-template-columns:380px 1fr; height:100vh; }
+  aside { overflow:auto; padding:1rem; border-right:1px solid var(--line); background:#fff; }
+  #map { height:100%; }
+  .totals { display:grid; grid-template-columns:1fr 1fr; gap:.5rem; margin:.75rem 0; }
+  .totals div { background:var(--bg); border-radius:8px; padding:.5rem .6rem; }
+  .totals b { display:block; font-size:1.15rem; }
+  .stop { border-top:1px solid var(--line); padding:.6rem 0; }
+  .stop b { color:var(--brand); }
+  @media (max-width:800px) { .layout { grid-template-columns:1fr; grid-template-rows:55vh auto; height:auto; } #map { order:-1; height:55vh; } }
+</style>
+{% endblock %}
+{% block body %}
+{% if error %}
+<main style="max-width:520px;margin:8vh auto;padding:0 1rem">
+  <div class="err">{{ error }}</div>
+  <p><a href="/">&larr; Try again</a></p>
+</main>
+{% else %}
+<div class="layout">
+  <aside>
+    <h1>{{ result.start.label }} &rarr; {{ result.finish.label }}</h1>
+    <div class="totals">
+      <div><span class="muted">Fuel cost</span><b>${{ result.fuel.total_cost|floatformat:2 }}</b></div>
+      <div><span class="muted">Distance</span><b>{{ result.route.distance_miles|floatformat:0 }} mi</b></div>
+      <div><span class="muted">Fuel stops</span><b>{{ result.fuel.stops|length }}</b></div>
+      <div><span class="muted">Gallons bought</span><b>{{ result.fuel.gallons_purchased|floatformat:1 }}</b></div>
+    </div>
+    <p class="muted">{{ result.fuel.vehicle.range_miles|floatformat:0 }}-mile range, {{ result.fuel.vehicle.mpg|floatformat:0 }} mpg, starting at {{ result.fuel.start_tank_percent|floatformat:0 }}% tank (first tank not billed).
+      Computed in {{ result.meta.elapsed_ms }} ms with {{ result.meta.external_api_calls }} routing call{{ result.meta.external_api_calls|pluralize }}.</p>
+    {% for s in result.fuel.stops %}
+    <div class="stop">
+      <b>{{ s.stop }}. {{ s.name }}</b> <span class="muted">{{ s.city }}, {{ s.state }} &middot; mile {{ s.mile_marker|floatformat:0 }}</span><br>
+      {{ s.gallons_purchased }} gal @ ${{ s.price_per_gallon|floatformat:3 }} = <b style="color:inherit">${{ s.cost|floatformat:2 }}</b>
+    </div>
+    {% empty %}
+    <div class="stop">No fuel stop needed: the starting tank covers the whole route.</div>
+    {% endfor %}
+  </aside>
+  <div id="map"></div>
+</div>
+{{ result_json|json_script:"result" }}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  const r = JSON.parse(document.getElementById("result").textContent);
+  const map = L.map("map");
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom: 18, attribution: "&copy; OpenStreetMap contributors"}).addTo(map);
+  const line = L.geoJSON(r.route.geometry, {style: {color: "#0b6bcb", weight: 5}}).addTo(map);
+  // Fit now and again whenever the pane gets its real size (hidden tabs / resizes), until the user takes over.
+  let touched = false;
+  const fit = () => map.fitBounds(line.getBounds(), {padding: [30, 30]});
+  fit();
+  ["pointerdown", "wheel"].forEach(e => map.getContainer().addEventListener(e, () => touched = true, {passive: true}));
+  new ResizeObserver(() => { map.invalidateSize(); if (!touched) fit(); }).observe(map.getContainer());
+  const pin = (ll, label, color) => L.circleMarker(ll, {radius: 9, color: "#fff", weight: 2, fillColor: color, fillOpacity: 1}).bindTooltip(label).addTo(map);
+  pin([r.start.lat, r.start.lon], "Start: " + r.start.label, "#12b76a");
+  pin([r.finish.lat, r.finish.lon], "Finish: " + r.finish.label, "#d92d20");
+  r.fuel.stops.forEach(s => {
+    L.marker([s.lat, s.lon], {icon: L.divIcon({className: "", html: `<div style="background:#f79009;color:#fff;border:2px solid #fff;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;font-weight:700;box-shadow:0 1px 4px #0006">${s.stop}</div>`, iconSize: [26, 26]})})
+      .bindPopup(`<b>${s.name}</b><br>${s.address}, ${s.city}, ${s.state}<br>${s.gallons_purchased} gal @ $${s.price_per_gallon} = $${s.cost.toFixed(2)}<br>Mile ${s.mile_marker}, detour ~${s.detour_miles} mi`).addTo(map);
+  });
+</script>
+{% endif %}
+{% endblock %}

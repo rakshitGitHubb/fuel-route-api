@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Fuel Route Planner{% endblock %}</title>
+<style>
+  :root { --ink:#1b2430; --mute:#667085; --line:#e4e7ec; --brand:#0b6bcb; --bg:#f7f8fa; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; color:var(--ink); background:var(--bg); }
+  h1 { font-size:1.15rem; margin:0 0 .75rem; }
+  form { display:grid; gap:.6rem; }
+  label { font-size:.8rem; color:var(--mute); display:grid; gap:.2rem; }
+  input { padding:.55rem .65rem; border:1px solid var(--line); border-radius:8px; font:inherit; }
+  button { padding:.6rem; border:0; border-radius:8px; background:var(--brand); color:#fff; font:inherit; font-weight:600; cursor:pointer; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:1rem; }
+  .err { background:#fef3f2; border:1px solid #fecdca; color:#b42318; padding:.6rem .8rem; border-radius:8px; }
+  .muted { color:var(--mute); font-size:.85rem; }
+</style>
+{% block head %}{% endblock %}
+</head>
+<body>{% block body %}{% endblock %}</body>
+</html>

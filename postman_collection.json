@@ -1,0 +1,11 @@
+{
+  "info": {"name": "Fuel Route API", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"},
+  "variable": [{"key": "base", "value": "http://localhost:8000"}],
+  "item": [
+    {"name": "NYC to LA (GET)", "request": {"method": "GET", "url": {"raw": "{{base}}/api/route/?start=New York, NY&finish=Los Angeles, CA", "host": ["{{base}}"], "path": ["api", "route", ""], "query": [{"key": "start", "value": "New York, NY"}, {"key": "finish", "value": "Los Angeles, CA"}]}}},
+    {"name": "Seattle to Miami (POST)", "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\"start\": \"Seattle, WA\", \"finish\": \"Miami, FL\"}"}, "url": "{{base}}/api/route/"}},
+    {"name": "Street address + coordinates", "request": {"method": "GET", "url": {"raw": "{{base}}/api/route/?start=1600 Pennsylvania Ave NW, Washington, DC&finish=34.05,-118.24", "host": ["{{base}}"], "path": ["api", "route", ""], "query": [{"key": "start", "value": "1600 Pennsylvania Ave NW, Washington, DC"}, {"key": "finish", "value": "34.05,-118.24"}]}}},
+    {"name": "Empty tank start", "request": {"method": "GET", "url": {"raw": "{{base}}/api/route/?start=Chicago, IL&finish=Atlanta, GA&start_tank_percent=0", "host": ["{{base}}"], "path": ["api", "route", ""], "query": [{"key": "start", "value": "Chicago, IL"}, {"key": "finish", "value": "Atlanta, GA"}, {"key": "start_tank_percent", "value": "0"}]}}},
+    {"name": "Error: outside USA", "request": {"method": "GET", "url": {"raw": "{{base}}/api/route/?start=Dallas, TX&finish=51.5,-0.12", "host": ["{{base}}"], "path": ["api", "route", ""], "query": [{"key": "start", "value": "Dallas, TX"}, {"key": "finish", "value": "51.5,-0.12"}]}}}
+  ]
+}

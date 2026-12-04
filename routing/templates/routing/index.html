@@ -1,0 +1,14 @@
+{% extends "routing/base.html" %}
+{% block body %}
+<main style="max-width:520px;margin:8vh auto;padding:0 1rem">
+  <div class="card">
+    <h1>Fuel Route Planner</h1>
+    <form action="/api/route/map/" method="get">
+      <label>Start <input name="start" value="New York, NY" required></label>
+      <label>Finish <input name="finish" value="Los Angeles, CA" required></label>
+      <button>Plan route</button>
+    </form>
+    <p class="muted">Use "City, ST", a street address, or "lat,lon". JSON API: <code>GET /api/route/?start=…&amp;finish=…</code></p>
+  </div>
+</main>
+{% endblock %}

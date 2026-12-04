@@ -1,0 +1,4 @@
+Django==6.1.4
+numpy>=2.0
+scipy>=1.13
+httpx>=0.27
