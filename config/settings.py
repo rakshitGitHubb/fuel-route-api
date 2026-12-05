@@ -48,6 +48,9 @@ DATABASES = {
     }
 }
 
+# Map tile servers want to know which site is asking; Django defaults to sending nothing.
+SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
+
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 USE_TZ = True
 STATIC_URL = "static/"

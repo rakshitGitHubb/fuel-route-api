@@ -48,7 +48,7 @@
 <script>
   const r = JSON.parse(document.getElementById("result").textContent);
   const map = L.map("map");
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom: 18, attribution: "&copy; OpenStreetMap contributors"}).addTo(map);
+  L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {subdomains: "abcd", maxZoom: 19, attribution: "&copy; OpenStreetMap contributors &copy; CARTO"}).addTo(map);
   const line = L.geoJSON(r.route.geometry, {style: {color: "#0b6bcb", weight: 5}}).addTo(map);
   // Fit now and again whenever the pane gets its real size (hidden tabs / resizes), until the user takes over.
   let touched = false;
